@@ -1,0 +1,16 @@
+{
+  "name": "netwrk-telegram-bot",
+  "version": "1.0.0",
+  "description": "NETWRK AI Telegram chatbot with live crypto data + price alerts",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "node-telegram-bot-api": "^0.66.0"
+  }
+}
