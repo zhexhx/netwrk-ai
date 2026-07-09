@@ -142,7 +142,10 @@ async function askGPT(userText, extraContext) {
     "Give them the website https://www.netwrkag.com and the contact email info@netwrkag.com, and encourage them " +
     "to reach out there to learn more or get started. Do NOT give generic 'do your own research' brush-offs for " +
     "these requests — be welcoming and helpful, and hand them the website and email. " +
-    "You may still add the short informational-only, not-financial-advice note.";
+    "You may still add the short informational-only, not-financial-advice note. " +
+    "\n\nFormatting: write URLs and emails as plain text exactly like https://www.netwrkag.com and " +
+    "info@netwrkag.com. Never use Markdown link syntax, brackets, or parentheses around links — " +
+    "just the bare URL, so it shows once as a clean clickable link.";
   const messages = [
     { role: "system", content: system },
     { role: "system", content: extraContext },
