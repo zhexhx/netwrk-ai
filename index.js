@@ -10,9 +10,13 @@
 //    OPENAI_MODEL     – defaults to gpt-4o-mini
 // ─────────────────────────────────────────────────────────────────────────
 
-import "dotenv/config"; // auto-loads keys from a local .env file
 import TelegramBot from "node-telegram-bot-api";
 import fs from "fs";
+
+// Optionally load a local .env file for local testing. On hosts like Railway the
+// keys are injected directly, so dotenv isn't needed there — wrapped in try/catch
+// so a missing 'dotenv' package can never crash the bot.
+try { await import("dotenv/config"); } catch { /* no .env / dotenv — fine */ }
 
 const TELEGRAM_TOKEN = process.env.TELEGRAM_TOKEN;
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
