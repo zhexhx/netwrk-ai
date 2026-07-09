@@ -10,6 +10,7 @@
 //    OPENAI_MODEL     – defaults to gpt-4o-mini
 // ─────────────────────────────────────────────────────────────────────────
 
+import "dotenv/config"; // auto-loads keys from a local .env file
 import TelegramBot from "node-telegram-bot-api";
 import fs from "fs";
 
@@ -28,6 +29,22 @@ if (!TELEGRAM_TOKEN || !OPENAI_API_KEY || !CG_API_KEY) {
 }
 
 const bot = new TelegramBot(TELEGRAM_TOKEN, { polling: true });
+
+// ── Keep the process alive no matter what ────────────────────────────────
+// These handlers stop a single bad request/response from crashing the bot.
+process.on("unhandledRejection", (err) => {
+  console.error("unhandledRejection:", err?.message || err);
+});
+process.on("uncaughtException", (err) => {
+  console.error("uncaughtException:", err?.message || err);
+});
+
+// Polling errors (e.g. 409 Conflict = another copy of the bot is running on
+// this same token). Log instead of crashing. If you see 409, make sure only
+// ONE instance is running (stop local copies / duplicate deploys).
+bot.on("polling_error", (err) => {
+  console.error("polling_error:", err?.code || "", err?.message || err);
+});
 
 // ── Tiny JSON persistence (chat ids + alerts) ────────────────────────────
 // NOTE: on some free hosts the filesystem resets on redeploy. Fine for MVP;
@@ -115,7 +132,13 @@ async function askGPT(userText, extraContext) {
     "You are NETWRK AI, a specialized cryptocurrency assistant for the NETWRK ANALYTICS app. " +
     "Be concise, accurate, and current. Use the live market data provided. " +
     "Always add a brief note that this is informational only, not financial advice, when giving any market view. " +
-    "If you don't have live data for something, say so instead of guessing numbers.";
+    "If you don't have live data for something, say so instead of guessing numbers. " +
+    "\n\nAbout NETWRK AG: If the user expresses interest in investing with NETWRK AG, becoming a member/client, " +
+    "or getting in touch with the company, respond warmly and point them to the official channels. " +
+    "Give them the website https://www.netwrkag.com and the contact email info@netwrkag.com, and encourage them " +
+    "to reach out there to learn more or get started. Do NOT give generic 'do your own research' brush-offs for " +
+    "these requests — be welcoming and helpful, and hand them the website and email. " +
+    "You may still add the short informational-only, not-financial-advice note.";
   const messages = [
     { role: "system", content: system },
     { role: "system", content: extraContext },
